@@ -16,10 +16,24 @@ $(function () {
     const $hamburger = $("#js-hamburger");
     const $nav = $("#js-navigation");
 
+    function openHamburger() {
+        $hamburger.addClass("is-open");
+        $hamburger.attr({
+            "aria-expanded": "true",
+            "aria-label": "メニューを閉じる"
+        });
+        $nav.css("display", "flex");
+        $nav[0].offsetHeight; // Force reflow
+        $nav.addClass("is-open");
+    }
+
     function closeHamburger(immediate) {
         $hamburger.removeClass("is-open");
         $nav.removeClass("is-open");
-        $hamburger.attr("aria-expanded", "false");
+        $hamburger.attr({
+            "aria-expanded": "false",
+            "aria-label": "メニューを開く"
+        });
         if (immediate === true) {
             $nav.css("display", "none");
         } else {
@@ -32,25 +46,22 @@ $(function () {
     }
 
     $hamburger.on("click", function () {
-        const isOpen = !$hamburger.hasClass("is-open");
-        $hamburger.toggleClass("is-open", isOpen);
-        $hamburger.attr("aria-expanded", isOpen);
-
-        if (isOpen) {
-            $nav.css("display", "flex");
-            $nav[0].offsetHeight; // Force reflow
-            $nav.addClass("is-open");
+        if ($hamburger.hasClass("is-open")) {
+            closeHamburger();
         } else {
-            $nav.removeClass("is-open");
-            setTimeout(function () {
-                if (!$nav.hasClass("is-open")) {
-                    $nav.css("display", "none");
-                }
-            }, 400);
+            openHamburger();
         }
     });
 
-    $("#js-navigation a, .pc-nav a, .header-btn-line, .button[href^='#'], .page-top-btn").on("click", function (e) {
+    // --- Escキーでハンバーガーメニューを閉じる ---
+    $(document).on("keydown", function (e) {
+        if (e.key === "Escape" && $hamburger.hasClass("is-open")) {
+            closeHamburger();
+            $hamburger.trigger("focus");
+        }
+    });
+
+    $("#js-navigation a, .pc-nav a, .footer-nav a, .page-top-btn").on("click", function (e) {
         const href = $(this).attr("href");
 
         if (!href || !href.startsWith("#") || href === "#") {
@@ -93,8 +104,8 @@ $(function () {
     $window.on("scroll", togglePageTopBtn);
     togglePageTopBtn(); // 初期化時にスクロール位置を判定
 
-    $(window).on("resize", function () {
-        if (window.innerWidth >= 768) {
+    $window.on("resize", function () {
+        if (window.matchMedia("(min-width: 768px)").matches) {
             closeHamburger(true);
         }
     });
